@@ -393,11 +393,26 @@
     g.fillStyle = "rgba(220,220,235,0.8)"; g.font = "400 11px Inter, system-ui, sans-serif"; g.fillText(t2, x + 14, y + 36); g.restore();
   };
 
+  function cena2d(c, cenas) {
+    try { var s = new Cena(c); cenas.push(s); s.agendar(); c.parentElement.classList.add("cena-ativa"); }
+    catch (e) { c.parentElement.classList.add("cena-fallback"); }
+  }
+  function temWebGL() {
+    try { var t = document.createElement("canvas"); return !!(window.WebGLRenderingContext && (t.getContext("webgl2") || t.getContext("webgl"))); } catch (e) { return false; }
+  }
   function iniciar() {
     var cenas = [];
     document.querySelectorAll("canvas[data-cena]").forEach(function (c) {
-      try { var s = new Cena(c); cenas.push(s); s.agendar(); c.parentElement.classList.add("cena-ativa"); }
-      catch (e) { c.parentElement.classList.add("cena-fallback"); }
+      if (c.getAttribute("data-cena") === "orrery" && !reduzir && temWebGL()) {   // sistema orbital em 3D (WebGL); a versão 2D fica de reserva
+        var opc = { convites: {}, frases: { vulpus: "Raposas, blocos e uma comunidade que se encontra", sonhe: "Um subúrbio onírico para explorar sem pressa" } };
+        fetch("/api/publico/projetos").then(function (r) { return r.json(); }).then(function (j) {
+          j.projetos.forEach(function (p) { if (/^https:\/\/discord\.(gg|com\/invite)\//.test(p.convite)) opc.convites[p.slug] = p.convite; });
+        }).catch(function () {});
+        import("/js/orrery3d.js").then(function (m) { window.__orrery3d = m.montar(c, opc); c.parentElement.classList.add("cena-ativa", "cena-3d"); })
+          .catch(function () { var n = c.cloneNode(false); c.parentNode.replaceChild(n, c); cena2d(n, cenas); });
+        return;
+      }
+      cena2d(c, cenas);
     });
     window.__cenas = cenas;
   }

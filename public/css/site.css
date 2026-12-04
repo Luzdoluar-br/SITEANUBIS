@@ -102,6 +102,12 @@ h3 { font-size: 1.15rem; font-weight: 600; }
 
 .orrery { position: relative; height: clamp(380px, 56vw, 600px); border: 1px solid var(--borda); border-radius: 22px; overflow: hidden; background: radial-gradient(ellipse at 50% 50%, #0b0e1a, var(--fundo)); }
 .orrery .cena { position: absolute; }
+.orrery .dica3d { position: absolute; z-index: 3; pointer-events: none; opacity: 0; transition: opacity .15s; background: rgba(10,12,22,.92); border: 1px solid rgba(255,255,255,.14); border-radius: 12px; padding: 10px 14px; max-width: 280px; }
+.orrery .dica3d.vis { opacity: 1; }
+.orrery .dica3d b { display: block; font-family: var(--titulo); font-weight: 600; font-size: .86rem; color: #fff; margin-bottom: 2px; }
+.orrery .dica3d span { font-size: .78rem; color: rgba(220,220,235,.8); line-height: 1.35; }
+.orrery .arraste3d { position: absolute; z-index: 2; right: 16px; bottom: 12px; font-size: .74rem; color: var(--fraco); letter-spacing: .04em; pointer-events: none; transition: opacity .6s; }
+.orrery .arraste3d.some { opacity: 0; }
 .legenda-orrery { display: flex; flex-wrap: wrap; gap: 14px 28px; margin-top: 22px; color: var(--suave); font-size: .92rem; }
 .pt { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 8px; vertical-align: middle; }
 
