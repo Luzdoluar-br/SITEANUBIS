@@ -80,6 +80,10 @@ MIGRACOES = [
     """
     ALTER TABLE solicitacoes ADD COLUMN membros_aprox INTEGER;
     """,
+    # 4: canal onde a campanha é publicada no servidor do parceiro (vem da importação feita pela Kiza; a Solaris executa as campanhas)
+    """
+    ALTER TABLE parceiros ADD COLUMN canal_id TEXT NOT NULL DEFAULT '';
+    """,
 ]
 
 

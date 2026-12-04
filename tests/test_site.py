@@ -365,6 +365,13 @@ def test_importacao_da_kiza_nao_duplica_e_respeita_o_que_ja_existe():
         r = await cli.post("/api/bot/parcerias/sincronizar", **req_kiza(cli, "POST", "/api/bot/parcerias/sincronizar", corpo))  # repetir não duplica
         assert (await r.json())["novos"] == 0 and (await banco.um("SELECT COUNT(*) n FROM parceiros"))["n"] == 2
         assert (await cli.post("/api/bot/parcerias/sincronizar", data=corpo)).status == 401  # sem assinatura
+        # o canal do parceiro vem junto (a Solaris publica nele); canal inválido é ignorado; sem canal novo, o antigo fica
+        corpo2 = json.dumps({"parcerias": [{**itens[0], "canal_id": "999999999999999999"}, {**itens[1], "canal_id": "abc"}]}).encode()
+        await cli.post("/api/bot/parcerias/sincronizar", **req_kiza(cli, "POST", "/api/bot/parcerias/sincronizar", corpo2))
+        assert (await banco.um("SELECT canal_id FROM parceiros WHERE guild_id='111111111111111111'"))["canal_id"] == "999999999999999999"
+        assert (await banco.um("SELECT canal_id FROM parceiros WHERE guild_id='444444444444444444'"))["canal_id"] == ""
+        await cli.post("/api/bot/parcerias/sincronizar", **req_kiza(cli, "POST", "/api/bot/parcerias/sincronizar", corpo))
+        assert (await banco.um("SELECT canal_id FROM parceiros WHERE guild_id='111111111111111111'"))["canal_id"] == "999999999999999999"
     rodar(c)
 
 

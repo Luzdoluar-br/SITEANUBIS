@@ -317,9 +317,9 @@ async def listar_campanhas(banco: Banco, status: str = "", projeto: str = "") ->
 
 # ---------------- API da Kiza ----------------
 async def pendentes_para_kiza(banco: Banco) -> list[dict]:
-    linhas = await banco.todos("SELECT c.*, p.nome AS parceiro, p.guild_id FROM campanhas c JOIN parceiros p ON p.id=c.parceiro_id "
+    linhas = await banco.todos("SELECT c.*, p.nome AS parceiro, p.guild_id, p.canal_id AS canal_parceiro FROM campanhas c JOIN parceiros p ON p.id=c.parceiro_id "
                                "WHERE c.status='autorizada' AND p.situacao='ativo' AND p.guild_id IS NOT NULL ORDER BY c.id LIMIT 5")
-    return [{"id": c["id"], "guild_id": c["guild_id"], "parceiro": c["parceiro"], "projeto": c["projeto"], "modalidade": c["modalidade"],
+    return [{"id": c["id"], "guild_id": c["guild_id"], "canal_id": c["canal_parceiro"] or "", "parceiro": c["parceiro"], "projeto": c["projeto"], "modalidade": c["modalidade"],
              "mensagem": mensagem_campanha(c["projeto"], c["modalidade"], c["parceiro"], c["mensagem_extra"], bool(c["mencao_mutua"]))} for c in linhas]
 
 
@@ -374,15 +374,17 @@ async def importar_da_kiza(banco: Banco, itens: list) -> dict:
         ts = agora()
         aprov = it.get("aprovado_em")
         desde = aprov if isinstance(aprov, int) and aprov > 0 else ts
+        bruto = str(it.get("canal_id", ""))
+        canal = bruto if bruto.isdigit() and len(bruto) >= 15 else ""
 
-        def corpo(con: sqlite3.Connection, gid=gid, nome=nome, situacao=situacao, modalidade=modalidade, desde=desde, ts=ts) -> bool:
+        def corpo(con: sqlite3.Connection, gid=gid, nome=nome, situacao=situacao, modalidade=modalidade, desde=desde, ts=ts, canal=canal) -> bool:
             ex = con.execute("SELECT id FROM parceiros WHERE chave=?", (f"g:{gid}",)).fetchone()
             if ex:
-                con.execute("UPDATE parceiros SET situacao=?, atualizado_em=? WHERE id=?", (situacao, ts, ex["id"]))
+                con.execute("UPDATE parceiros SET situacao=?, atualizado_em=?, canal_id=CASE WHEN ?<>'' THEN ? ELSE canal_id END WHERE id=?", (situacao, ts, canal, canal, ex["id"]))
                 pid, novo = ex["id"], False
             else:
-                cur = con.execute("INSERT INTO parceiros (chave, nome, guild_id, situacao, criado_em, atualizado_em, origem) VALUES (?,?,?,?,?,?, 'kiza')",
-                                  (f"g:{gid}", nome, gid, situacao, ts, ts))
+                cur = con.execute("INSERT INTO parceiros (chave, nome, guild_id, situacao, criado_em, atualizado_em, origem, canal_id) VALUES (?,?,?,?,?,?, 'kiza', ?)",
+                                  (f"g:{gid}", nome, gid, situacao, ts, ts, canal))
                 pid, novo = cur.lastrowid, True
             con.execute("INSERT INTO parceiro_projetos (parceiro_id, projeto, modalidade, desde) VALUES (?, 'vulpus', ?, ?) "
                         "ON CONFLICT(parceiro_id, projeto) DO UPDATE SET modalidade=excluded.modalidade", (pid, modalidade, desde))
