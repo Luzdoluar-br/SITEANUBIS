@@ -27,7 +27,7 @@ Nenhum valor fica no repositório. Veja `.env.example`.
 | `DISCORD_CLIENT_ID` / `DISCORD_CLIENT_SECRET` | aplicativo do Discord (OAuth2, redirect `SITE_URL/auth/retorno`, escopo `identify`) |
 | `DISCORD_BOT_TOKEN` | bot (Solaris) que lê os cargos de quem entra |
 | `ANUBIS_GUILD_ID` | servidor da ANÚBIS |
-| `PAINEL_CARGOS` | nomes dos cargos que abrem o painel (padrão: `Anúbis,Administração,Staff \| Header`) |
+| `PAINEL_CARGOS` | nomes dos cargos que abrem o painel (padrão: Anúbis, Administração, Staff | Header; vale pelo nome sem emoji, então «🧠 Administração» entra)\| Header`) |
 | `KIZA_SEGREDO` | segredo compartilhado com a Kiza (`ANUBIS_SITE_SEGREDO` no bot) |
 | `CONVITE_ANUBIS` / `CONVITE_VULPUS` / `CONVITE_SONHE` | links de convite (criados pelo dono). Sem eles os botões ficam como "em breve" |
 

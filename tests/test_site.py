@@ -386,3 +386,12 @@ def test_requisitos_calculados_a_partir_do_convite_e_do_id():
         det = await (await cli.get(f"/api/admin/solicitacoes/{sid}")).json()
         assert det["requisitos"]["membros"] == 50 and det["requisitos"]["minimos"]["mega"]["membros"] == 150
     rodar(c)
+
+
+def test_cargo_do_painel_vale_pelo_nome_sem_emoji():
+    from servidor.config import Config
+    from servidor.seguranca import cargo_permitido
+    cfg = Config()
+    assert cargo_permitido(["☥ Anúbis"], cfg) and cargo_permitido(["🧠 Administração"], cfg) and cargo_permitido(["⚜️ Staff | Header"], cfg)
+    assert not cargo_permitido(["⚜️ Staff", "🫂 Helper", "Viajante"], cfg) and not cargo_permitido([], cfg)
+

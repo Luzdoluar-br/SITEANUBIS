@@ -78,6 +78,12 @@ def normalizar_nome(nome: str) -> str:
     return re.sub(r"[^a-z0-9]+", "", "".join(c for c in s if not unicodedata.combining(c)))
 
 
+def cargo_permitido(cargos, cfg) -> bool:
+    """O cargo vale pelo nome sem emoji, acento, espaço ou símbolo ('🧠 Administração' = 'Administração')."""
+    aceitos = {normalizar_nome(c) for c in cfg.painel_cargos}
+    return any(normalizar_nome(c) in aceitos for c in cargos)
+
+
 def codigo_convite(link: str) -> str | None:
     m = RE_CONVITE.match(link.strip())
     return m.group(1) if m else None

@@ -19,7 +19,7 @@ from .banco import Banco, PROJETOS, agora
 from .config import Config, carregar
 from .discord import Discord
 from .projetos import PERFIS, perfil_publico
-from .seguranca import (CABECALHOS, conferir_assinatura, hash_ip, limitar, limpar, novo_token, tempo_igual, validar_solicitacao)
+from .seguranca import (CABECALHOS, cargo_permitido, conferir_assinatura, hash_ip, limitar, limpar, novo_token, tempo_igual, validar_solicitacao)
 
 log = logging.getLogger("anubis.site")
 TIPOS = {".woff2": "font/woff2", ".svg": "image/svg+xml", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".webp": "image/webp"}
@@ -89,7 +89,7 @@ async def exigir_painel(req: web.Request) -> dict:
     if not s:
         raise web.HTTPUnauthorized(text=json.dumps({"erro": "Entre com o Discord para acessar o painel."}), content_type="application/json")
     cfg: Config = req.app["cfg"]
-    if not set(s["cargos"].split("|")) & set(cfg.painel_cargos):
+    if not cargo_permitido(s["cargos"].split("|"), cfg):
         raise web.HTTPForbidden(text=json.dumps({"erro": "Seu cargo não dá acesso a esta área."}), content_type="application/json")
     if req.method not in ("GET", "HEAD"):
         if not origem_ok(req, cfg) or not tempo_igual(req.headers.get("X-CSRF", ""), s["csrf"]):
@@ -133,7 +133,7 @@ async def retorno(req: web.Request) -> web.Response:
     if not eu:
         raise web.HTTPFound("/painel/?erro=login")
     cargos = await d.cargos_do_membro(str(eu["id"]))
-    if not cargos or not set(cargos) & set(cfg.painel_cargos):
+    if not cargos or not cargo_permitido(cargos, cfg):
         await P.registrar(req.app["banco"], eu["id"], eu.get("global_name") or eu.get("username", "?"), "login_negado", "sessao", "-")
         raise web.HTTPFound("/painel/?erro=sem_acesso")
     sid, csrf = novo_token(32), novo_token()
@@ -162,7 +162,7 @@ async def eu(req: web.Request) -> web.Response:
     base = {"login_ligado": cfg.login_ligado}
     if not s:
         return resposta({**base, "logado": False})
-    permitido = bool(set(s["cargos"].split("|")) & set(cfg.painel_cargos))
+    permitido = cargo_permitido(s["cargos"].split("|"), cfg)
     return resposta({**base, "logado": True, "permitido": permitido, "nome": s["nome"], "csrf": s["csrf"] if permitido else "", "cargos": s["cargos"].split("|")})
 
 
