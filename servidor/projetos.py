@@ -62,4 +62,4 @@ def mensagem_campanha(projeto: str, modalidade: str, parceiro: str, extra: str =
     if link:
         campos.append(("Entrar", link))
     return {"titulo": titulo, "descricao": desc[:1800], "campos": [(n, v[:900]) for n, v in campos],
-            "rodape": "Mensagem enviada pela Kiza a pedido da ANÚBIS. Pare de receber: fale com a equipe do seu servidor.", "cor": p["cor"]}
+            "rodape": "Mensagem enviada pela Solaris a pedido da ANÚBIS. Pare de receber: fale com a equipe do seu servidor.", "cor": p["cor"]}

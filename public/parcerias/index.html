@@ -28,15 +28,15 @@
   <div class="acoes"><a class="botao ouro" href="#pedido">Pedir parceria</a><a class="botao" href="#requisitos">Ver requisitos</a></div>
 </div></section>
 
-<section class="secao colada"><div class="in">
+<section class="secao colada" id="modalidades"><div class="in">
   <p class="rotulo aparece">Modalidades</p><h2 class="aparece">Duas formas de colaborar.</h2>
   <div class="grade g2 mt34">
     <div class="cartao aparece"><span class="numero">Normal</span><h3>Parceria normal</h3>
       <p>Divulgação padronizada. A equipe cadastra o parceiro e organiza as informações para a divulgação institucional.</p>
-      <ul class="lista"><li>Seu servidor registrado como parceiro</li><li>Mensagem oficial de apresentação do projeto escolhido, pronta para a sua equipe divulgar</li><li>Cada comunidade divulga a outra por conta própria</li><li>A Kiza pode ficar no seu servidor, se vocês quiserem (sem divulgação recorrente)</li></ul></div>
+      <ul class="lista"><li>Seu servidor registrado como parceiro</li><li>Mensagem oficial de apresentação do projeto escolhido, pronta para a sua equipe divulgar</li><li>Cada comunidade divulga a outra por conta própria</li><li>Sem divulgação recorrente: só a apresentação oficial</li></ul></div>
     <div class="cartao aparece"><span class="numero">Mega</span><h3>Mega parceria</h3>
       <p>Colaboração ampliada, com divulgações mais personalizadas, menções mútuas ocasionais e apresentação dos projetos do ecossistema no seu servidor.</p>
-      <ul class="lista"><li>Tudo da parceria normal</li><li>Apresentação elaborada do projeto escolhido, feita pela Kiza no canal que vocês definirem</li><li>Menções mútuas ocasionais</li><li>Possibilidade de destaque nesta página</li></ul></div>
+      <ul class="lista"><li>Tudo da parceria normal</li><li>Apresentação elaborada do projeto escolhido, publicada pela Solaris no canal que vocês definirem</li><li>Menções mútuas ocasionais</li><li>Possibilidade de destaque nesta página</li></ul></div>
   </div>
 </div></section>
 
@@ -72,11 +72,17 @@
       <div class="campo"><label for="discord">Seu usuário do Discord</label><input type="text" id="discord" name="discord" maxlength="64" placeholder="usuario" required><p class="dica">É por aqui que a equipe vai responder.</p><p class="msg-erro" data-erro="discord"></p></div>
     </div>
     <div class="campo"><label for="descricao">Descrição do servidor</label><textarea id="descricao" name="descricao" maxlength="1200" required></textarea><p class="dica">Tema, tamanho e o que acontece nele.</p><p class="msg-erro" data-erro="descricao"></p></div>
-    <div class="grade g2 gap22">
+    <div class="grade gap22">
       <div class="campo"><label for="tipo_comunidade">Tipo de comunidade</label><select id="tipo_comunidade" name="tipo_comunidade" required><option value="">Escolha…</option><option value="minecraft">Minecraft</option><option value="jogos">Outros jogos</option><option value="anime">Anime e cultura pop</option><option value="arte">Arte e criação</option><option value="estudos">Estudos</option><option value="tecnologia">Tecnologia</option><option value="social">Social e conversa</option><option value="outro">Outro</option></select><p class="msg-erro" data-erro="tipo_comunidade"></p></div>
-      <fieldset class="campo"><legend>Modalidade</legend><div class="escolhas dois">
-        <label class="opcao"><input type="radio" name="modalidade" value="normal"><span><b>Normal</b><small>Divulgação padronizada</small></span></label>
-        <label class="opcao"><input type="radio" name="modalidade" value="mega"><span><b>Mega</b><small>Colaboração ampliada</small></span></label></div><p class="msg-erro" data-erro="modalidade"></p></fieldset>
+      <fieldset class="campo"><legend>Modalidade</legend>
+        <p class="dica">Em dúvida? Comece pela <b>Normal</b>: dá para pedir a promoção para Mega depois, com a mesma análise. <a href="#modalidades">Ver a comparação completa</a>.</p>
+        <div class="escolhas dois comparar">
+          <label class="opcao"><input type="radio" name="modalidade" value="normal"><span><b>Normal</b><small>Divulgação padronizada</small>
+            <em class="requisito">a partir de 50 membros e 14 dias</em>
+            <ul class="mini"><li>Seu servidor entra como parceiro</li><li>Mensagem oficial pronta para cada equipe divulgar</li><li>Sem divulgação recorrente</li></ul></span></label>
+          <label class="opcao"><input type="radio" name="modalidade" value="mega"><span><b>Mega</b><small>Colaboração ampliada</small>
+            <em class="requisito">a partir de 150 membros, 60 dias e equipe ativa · vagas limitadas</em>
+            <ul class="mini"><li>Tudo da Normal</li><li>Apresentação elaborada feita pela Solaris no seu canal</li><li>Menções mútuas ocasionais e chance de destaque</li></ul></span></label></div><p class="msg-erro" data-erro="modalidade"></p></fieldset>
     </div>
     <fieldset class="campo"><legend>Projetos que deseja divulgar</legend><div class="escolhas">
       <label class="opcao"><input type="checkbox" name="projetos" value="anubis"><span><b>☥ ANÚBIS</b><small>A organização</small></span></label>

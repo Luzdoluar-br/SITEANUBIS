@@ -218,7 +218,7 @@
       campForm.appendChild(el("div", { class: "cartao" }, [el("h3", { texto: "Nova campanha" }), ops.length ? null : el("p", { class: "vazio", texto: "Nenhum parceiro ativo com projeto aprovado. Aprove uma solicitação primeiro." }),
         el("div", { class: "form-col" }, [el("label", {}, ["Parceiro ", selP]), el("label", {}, ["Projeto que será divulgado ", selJ]), el("label", {}, ["Modalidade ", selM]), msg,
           el("label", { class: "ck" }, [mut, " Incluir menção mútua"]), el("label", { class: "ck" }, [dest, " Destacar o parceiro na página pública"])]),
-        el("p", { class: "dica", texto: "A Kiza publica no canal que o próprio parceiro definiu, onde ela foi convidada e tem permissão. Só depois de você autorizar." }),
+        el("p", { class: "dica", texto: "A Solaris publica no canal de parceria do servidor do parceiro, onde ela foi convidada e tem permissão. Só depois de você autorizar." }),
         el("div", { class: "acoes" }, [el("button", { class: "botao ouro pequeno", disabled: !ops.length, onclick: function () {
           api("POST", "/api/admin/campanhas", { parceiro_id: parseInt(selP.value, 10), projeto: selJ.value, modalidade: selM.value, mensagem_extra: msg.value, mencao_mutua: mut.checked, destaque: dest.checked })
             .then(function (c) { dizer("Campanha criada como rascunho. Confira a prévia antes de autorizar.", "ok"); if (window.__carregarCampanhas) window.__carregarCampanhas(); previa({ id: c.id }); }).catch(falha); }, texto: "Criar rascunho" })])]));
@@ -232,7 +232,7 @@
       emb.style.borderLeftColor = m.cor;
       campForm.textContent = "";
       campForm.appendChild(el("div", { class: "cartao" }, [el("h3", { texto: "Prévia da campanha #" + k.id + " · " + k.parceiro }), el("p", {}, [badge(k.status), " " + ROT[k.projeto] + " · " + k.modalidade]),
-        el("p", { class: "dica", texto: "É exatamente o que a Kiza vai publicar." }), emb,
+        el("p", { class: "dica", texto: "É exatamente o que a Solaris vai publicar." }), emb,
         el("div", { class: "acoes" }, [
           k.status === "rascunho" ? el("button", { class: "botao ouro pequeno", onclick: function () { api("POST", "/api/admin/campanhas/" + k.id + "/autorizar").then(function () { dizer("Campanha autorizada. A Kiza publica na próxima verificação (poucos minutos).", "ok"); window.__carregarCampanhas && window.__carregarCampanhas(); previa(c); }).catch(falha); }, texto: "Autorizar envio" }) : null,
           k.status === "rascunho" || k.status === "autorizada" ? el("button", { class: "botao pequeno perigo", onclick: function () { api("POST", "/api/admin/campanhas/" + k.id + "/cancelar").then(function () { dizer("Campanha cancelada.", "ok"); window.__carregarCampanhas && window.__carregarCampanhas(); previa(c); }).catch(falha); }, texto: "Cancelar" }) : null])]));

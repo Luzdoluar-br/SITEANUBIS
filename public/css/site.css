@@ -155,6 +155,13 @@ fieldset { border: 0; padding: 0; margin: 0; }
 .opcao span { display: block; border: 1px solid var(--borda2); border-radius: 12px; padding: 14px 16px; background: rgba(255,255,255,.03); transition: border-color .2s, background .2s; }
 .opcao span b { display: block; font-family: var(--titulo); font-weight: 500; font-size: .95rem; margin-bottom: 2px; }
 .opcao span small { color: var(--fraco); font-size: .82rem; }
+.comparar { gap: 14px; }
+.comparar .opcao span { padding: 16px 18px; height: 100%; }
+.opcao .requisito { display: block; font-style: normal; font-size: .76rem; color: var(--ouro); margin: 8px 0 6px; letter-spacing: .01em; }
+.opcao .mini { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.opcao .mini li { font-size: .82rem; color: var(--suave, #b9b7c6); padding-left: 16px; position: relative; line-height: 1.35; }
+.opcao .mini li::before { content: "✦"; position: absolute; left: 0; color: var(--fraco); font-size: .7rem; top: 2px; }
+.opcao input:checked + span .mini li::before { color: var(--ouro); }
 .opcao input:checked + span { border-color: var(--ouro); background: rgba(245,185,66,.09); }
 .opcao input:focus-visible + span { outline: 2px solid var(--ouro); outline-offset: 2px; }
 .opcao.vulpus input:checked + span { border-color: var(--vulpus); background: rgba(224,144,43,.1); }
