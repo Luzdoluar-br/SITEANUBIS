@@ -33,14 +33,14 @@
     }).catch(function () { lista.textContent = ""; });
   }
 
-  // convites dos projetos (só aparecem quando a equipe configurou)
+  // convites dos projetos: o botão sempre aparece; fica 'em breve' até a equipe configurar o convite
   var convites = document.querySelectorAll("[data-convite]");
   if (convites.length) {
     fetch("/api/publico/projetos").then(function (r) { return r.json(); }).then(function (j) {
       var por = {}; j.projetos.forEach(function (p) { por[p.slug] = p; });
       convites.forEach(function (a) {
         var p = por[a.getAttribute("data-convite")];
-        if (p && /^https:\/\/discord\.(gg|com\/invite)\//.test(p.convite)) { a.href = p.convite; a.hidden = false; a.rel = "noopener"; a.target = "_blank"; }
+        if (p && /^https:\/\/discord\.(gg|com\/invite)\//.test(p.convite)) { a.href = p.convite; a.removeAttribute("aria-disabled"); a.rel = "noopener"; a.target = "_blank"; }
       });
     }).catch(function () {});
   }

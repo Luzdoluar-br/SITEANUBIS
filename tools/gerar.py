@@ -104,7 +104,7 @@ def pg_inicio() -> str:
       {mundo('vulpus', '🦊', 'VULPUS', 'Comunidade e servidor Minecraft', 'Uma comunidade de Minecraft Bedrock de atmosfera quente e medieval, guiada por raposas e pela mascote Kiza.', '/projetos/vulpus/')}
       {mundo('sonhe', '🌙', 'SONHE', 'Comunidade e universo narrativo', 'Um subúrbio onírico, nostálgico e misterioso, com expedições, registros de campo e a Madotsuki.', '/projetos/sonhe/')}
     </div>
-    <div class="acoes aparece"><a class="botao" data-convite="vulpus" href="#" hidden>Entrar na VULPUS</a><a class="botao" data-convite="sonhe" href="#" hidden>Entrar no SONHE</a></div>
+    <div class="acoes aparece"><a class="botao" data-convite="vulpus" href="#" aria-disabled="true">Entrar na VULPUS</a><a class="botao" data-convite="sonhe" href="#" aria-disabled="true">Entrar no SONHE</a></div>
   </div>
 </section>
 
@@ -208,7 +208,7 @@ def pg_vulpus() -> str:
   <a class="pertence" href="/ecossistema/">☥ Projeto do ecossistema ANÚBIS</a>
   <p class="rotulo">🦊 VULPUS</p><h1>Raposas, blocos e uma comunidade que se encontra.</h1>
   <p class="lide">A VULPUS é uma comunidade de Minecraft Bedrock de atmosfera quente e medieval. A mascote é a Kiza Misuchi, e o tema é o das raposas: as kitsune.</p>
-  <div class="acoes"><a class="botao destaque" data-convite="vulpus" href="#" hidden>Entrar na VULPUS</a><a class="botao" href="/parcerias/?projeto=vulpus">Ser parceiro da VULPUS</a></div>
+  <div class="acoes"><a class="botao destaque" data-convite="vulpus" href="#" aria-disabled="true">Entrar na VULPUS</a><a class="botao" href="/parcerias/?projeto=vulpus">Ser parceiro da VULPUS</a></div>
 </div></section>
 
 <section class="secao"><div class="in"><div class="grade g2">
@@ -233,7 +233,7 @@ def pg_sonhe() -> str:
   <a class="pertence" href="/ecossistema/">☥ Projeto do ecossistema ANÚBIS</a>
   <p class="rotulo">🌙 SONHE</p><h1>Um subúrbio onírico para explorar sem pressa.</h1>
   <p class="lide">O SONHE é uma comunidade com universo narrativo próprio: um lugar nostálgico, misterioso e um pouco estranho. A Madotsuki acompanha quem passa por lá.</p>
-  <div class="acoes"><a class="botao destaque" data-convite="sonhe" href="#" hidden>Entrar no SONHE</a><a class="botao" href="/parcerias/?projeto=sonhe">Ser parceiro do SONHE</a></div>
+  <div class="acoes"><a class="botao destaque" data-convite="sonhe" href="#" aria-disabled="true">Entrar no SONHE</a><a class="botao" href="/parcerias/?projeto=sonhe">Ser parceiro do SONHE</a></div>
 </div></section>
 
 <section class="secao"><div class="in"><div class="grade g2">

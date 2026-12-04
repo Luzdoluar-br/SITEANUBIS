@@ -60,6 +60,8 @@ h3 { font-size: 1.15rem; font-weight: 600; }
 .botao:hover { transform: translateY(-1px); border-color: var(--texto); background: rgba(255,255,255,.08); }
 .botao.ouro { background: var(--ouro); border-color: var(--ouro); color: #1a1205; font-weight: 600; }
 .botao.ouro:hover { background: #ffc95c; box-shadow: 0 8px 30px rgba(245,185,66,.28); }
+.botao[aria-disabled="true"] { opacity: .55; cursor: not-allowed; pointer-events: none; }
+.botao[aria-disabled="true"]::after { content: "· em breve"; font-size: .75rem; opacity: .8; }
 .botao[disabled] { opacity: .5; cursor: not-allowed; transform: none; }
 .rolar { position: absolute; z-index: 2; left: max(24px, calc((100vw - var(--largura)) / 2)); bottom: 26px; font-size: .7rem; letter-spacing: .3em; color: var(--fraco); text-transform: uppercase; }
 .rolar::after { content: ""; display: block; width: 1px; height: 34px; margin: 10px 0 0; background: linear-gradient(var(--fraco), transparent); }
