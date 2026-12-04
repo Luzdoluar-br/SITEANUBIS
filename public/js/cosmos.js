@@ -165,7 +165,7 @@
     this.buf = document.createElement("canvas");
     this.t0 = performance.now(); this.visivel = true; this.q = 1; this.lentos = 0; this.ult = 0;
     this.ptr = { x: 0, y: 0, alvoX: 0, alvoY: 0 };
-    this.orbitas = []; this.dica = null; this.alvos = []; this.cad = null; this.proxCad = 6000 + Math.random() * 6000;
+    this.orbitas = []; this.dica = null; this.alvos = []; this.convites = {}; this.cad = null; this.proxCad = 6000 + Math.random() * 6000;
     this.cinturao = criarCinturao(reduzir ? 0 : 64, 21); this.brilhos = criarBrilhos(reduzir ? 0 : 20, 77);
     var self = this;
     this.ro = new ResizeObserver(function () { self.medir(); });
@@ -174,8 +174,16 @@
     document.addEventListener("visibilitychange", function () { if (!document.hidden) self.agendar(); });
     if (!reduzir) window.addEventListener("pointermove", function (e) { var b = canvas.getBoundingClientRect(); self.ptr.alvoX = (e.clientX - b.left) / Math.max(1, b.width) - 0.5; self.ptr.alvoY = (e.clientY - b.top) / Math.max(1, b.height) - 0.5; }, { passive: true });
     if (this.tipo === "orrery") {
-      canvas.addEventListener("click", function (e) { var a = self.alvoEm(e); if (a) location.href = a.href; });
-      canvas.addEventListener("pointermove", function (e) { var a = self.alvoEm(e); canvas.style.cursor = a ? "pointer" : "default"; self.dica = a; });
+      canvas.addEventListener("click", function (e) {
+        var a = self.alvoEm(e); if (!a) return;
+        if (a.slug === "anubis") { var c = self.convites.anubis; if (c) window.open(c, "_blank", "noopener"); return; }
+        location.href = a.href;
+      });
+      canvas.addEventListener("pointermove", function (e) { var a = self.alvoEm(e); canvas.style.cursor = a && (a.slug !== "anubis" || self.convites.anubis) ? "pointer" : "default"; self.dica = a; });
+      this.convites = {};
+      fetch("/api/publico/projetos").then(function (r) { return r.json(); }).then(function (j) {
+        j.projetos.forEach(function (p) { if (/^https:\/\/discord\.(gg|com\/invite)\//.test(p.convite)) self.convites[p.slug] = p.convite; });
+      }).catch(function () {});
       canvas.addEventListener("pointerleave", function () { self.dica = null; });
     }
     this.medir();
@@ -207,8 +215,8 @@
     } else {
       this.R = Math.min(w * 0.08, h * 0.115); this.bx = w / 2; this.by = h * 0.47;
       this.mundos = [
-        { slug: "vulpus", nome: "VULPUS", href: "/projetos/vulpus/", a: this.R * 4.3, fase: 0.8, vel: 0.00011, r: Math.max(13, this.R * 0.62), cor: "#E0902B" },
-        { slug: "sonhe", nome: "SONHE", href: "/projetos/sonhe/", a: this.R * 6.6, fase: 3.6, vel: 0.000062, r: Math.max(12, this.R * 0.54), cor: "#9B8CD9" }
+        { slug: "vulpus", nome: "VULPUS", frase: "Raposas, blocos e uma comunidade que se encontra", href: "/projetos/vulpus/", a: this.R * 4.3, fase: 0.8, vel: 0.00011, r: Math.max(13, this.R * 0.62), cor: "#E0902B" },
+        { slug: "sonhe", nome: "SONHE", frase: "Um subúrbio onírico para explorar sem pressa", href: "/projetos/sonhe/", a: this.R * 6.6, fase: 3.6, vel: 0.000062, r: Math.max(12, this.R * 0.54), cor: "#9B8CD9" }
       ];
       var self = this;
       this.mundos.forEach(function (m) {
@@ -333,14 +341,29 @@
       var o = { m: m, x: x, y: y, esc: esc }; (Math.sin(ang) < 0 ? atras : frente).push(o);
     });
     var desenharMundo = function (o) {
-      var r = o.m.r * o.esc, hover = self.dica && self.dica.slug === o.m.slug;
-      var la = t * 0.0007 + o.m.fase * 3, lx = Math.cos(la) * r * 2.0, ly = Math.sin(la) * r * 0.7, lr = Math.max(2.4, r * 0.2);
-      if (Math.sin(la) < 0) desenharLua(g, o.x + lx, o.y + ly, lr);
-      var gr = g.createRadialGradient(o.x, o.y, r * 0.8, o.x, o.y, r * (hover ? 2.6 : 1.9)); gr.addColorStop(0, o.m.cor + (hover ? "66" : "38")); gr.addColorStop(1, o.m.cor + "00");
-      g.fillStyle = gr; g.beginPath(); g.arc(o.x, o.y, r * (hover ? 2.6 : 1.9), 0, TAU); g.fill();
+      var r = o.m.r * o.esc, hover = self.dica && self.dica.slug === o.m.slug, vulpus = o.m.slug === "vulpus";
+      // aura: a da VULPUS é quente e crepita; a do SONHE respira devagar
+      var respira = vulpus ? 1 + Math.sin(t * 0.004) * 0.04 + Math.sin(t * 0.011) * 0.03 : 1 + Math.sin(t * 0.0013) * 0.14;
+      var raioAura = r * (hover ? 2.7 : 1.95) * respira;
+      var gr = g.createRadialGradient(o.x, o.y, r * 0.8, o.x, o.y, raioAura); gr.addColorStop(0, o.m.cor + (hover ? "66" : "38")); gr.addColorStop(1, o.m.cor + "00");
+      g.fillStyle = gr; g.beginPath(); g.arc(o.x, o.y, raioAura, 0, TAU); g.fill();
+      // luas: VULPUS tem uma e um anel dourado inclinado (a "estola" da raposa); SONHE tem duas, uma maior e outra miúda
+      var luas = vulpus ? [{ v: 0.0007, f: o.m.fase * 3, a: 2.0, k: 0.2 }] : [{ v: 0.0005, f: 1.1, a: 2.1, k: 0.2 }, { v: 0.0011, f: 4.0, a: 1.55, k: 0.11 }];
+      var ls = luas.map(function (l) { var la = t * l.v + l.f; return { x: o.x + Math.cos(la) * r * l.a, y: o.y + Math.sin(la) * r * l.a * 0.34, sn: Math.sin(la), r: Math.max(2, r * l.k) }; });
+      ls.forEach(function (l) { if (l.sn < 0) desenharLua(g, l.x, l.y, l.r); });
+      if (vulpus) { g.save(); g.translate(o.x, o.y); g.rotate(-0.32); g.strokeStyle = "rgba(245,185,66,0.55)"; g.lineWidth = Math.max(1, r * 0.07); g.beginPath(); g.ellipse(0, 0, r * 1.55, r * 0.34, 0, Math.PI, TAU); g.stroke(); g.restore(); }
       g.drawImage(o.m.tex, o.x - r, o.y - r, r * 2, r * 2);
-      if (Math.sin(la) >= 0) desenharLua(g, o.x + lx, o.y + ly, lr * 1.1);
-      self.alvos.push({ slug: o.m.slug, href: o.m.href, x: o.x, y: o.y, r: r });
+      if (vulpus) {
+        g.save(); g.translate(o.x, o.y); g.rotate(-0.32); g.strokeStyle = "rgba(245,185,66,0.85)"; g.lineWidth = Math.max(1, r * 0.07); g.beginPath(); g.ellipse(0, 0, r * 1.55, r * 0.34, 0, 0, Math.PI); g.stroke(); g.restore();
+        // brasas que sobem e somem
+        for (var k = 0; k < 7; k++) { var ph = ((t * 0.00045 + k / 7) % 1), bx = o.x + Math.sin(k * 2.4 + t * 0.001) * r * 0.9, by = o.y - r * 0.6 - ph * r * 1.8; g.fillStyle = "rgba(255," + (150 + (k % 3) * 25) + ",70," + (0.7 * (1 - ph)).toFixed(3) + ")"; g.beginPath(); g.arc(bx, by, Math.max(0.8, r * 0.05 * (1 - ph * 0.5)), 0, TAU); g.fill(); }
+      } else {
+        // cintilações de sonho em volta
+        for (var q = 0; q < 6; q++) { var ang = q * 1.05 + t * 0.0002, dist = r * (1.5 + (q % 3) * 0.35), a2 = 0.15 + 0.6 * (0.5 + 0.5 * Math.sin(t * 0.0021 + q * 1.7)), sx = o.x + Math.cos(ang) * dist, sy = o.y + Math.sin(ang) * dist * 0.8, tam = Math.max(1.2, r * 0.09);
+          g.strokeStyle = "rgba(200,190,255," + a2.toFixed(3) + ")"; g.lineWidth = 1; g.beginPath(); g.moveTo(sx - tam, sy); g.lineTo(sx + tam, sy); g.moveTo(sx, sy - tam); g.lineTo(sx, sy + tam); g.stroke(); }
+      }
+      ls.forEach(function (l) { if (l.sn >= 0) desenharLua(g, l.x, l.y, l.r * 1.1); });
+      self.alvos.push({ slug: o.m.slug, href: o.m.href, x: o.x, y: o.y, r: r * 1.3, nome: o.m.nome, frase: o.m.frase });
       g.font = "600 11px Sora, system-ui, sans-serif"; g.textAlign = "center"; g.fillStyle = hover ? "#fff" : "rgba(235,232,245,0.78)";
       g.fillText(o.m.nome, o.x, o.y + r + 16);
     };
@@ -349,8 +372,25 @@
     desenharBuracoNegro(g, cx, cy, R, this.anel, this.halo, t, this.buf, this.q);
     frente.forEach(desenharMundo);
     if (ocultos) { g.save(); g.translate(cx, cy); desenharCinturao(g, this.cinturao, t, R * 5.4, ach, 1); g.restore(); }
-    g.font = "600 11px Sora, system-ui, sans-serif"; g.textAlign = "center"; g.fillStyle = "rgba(245,185,66,0.9)";
-    g.fillText("ANÚBIS", cx, cy - R * 1.95);
+    var anubisHover = this.dica && this.dica.slug === "anubis";
+    this.alvos.push({ slug: "anubis", href: "", x: cx, y: cy, r: R * 1.35, nome: "ANÚBIS", frase: this.convites.anubis ? "Organização matriz · clique para entrar no servidor" : "Organização matriz · o convite chega em breve" });
+    if (anubisHover) {
+      var gl = g.createRadialGradient(cx, cy, R * 1.05, cx, cy, R * 2.3); gl.addColorStop(0, "rgba(255,190,90,0.28)"); gl.addColorStop(1, "rgba(255,190,90,0)");
+      g.fillStyle = gl; g.beginPath(); g.arc(cx, cy, R * 2.3, 0, TAU); g.fill();
+    }
+    g.font = "600 11px Sora, system-ui, sans-serif"; g.textAlign = "center"; g.fillStyle = anubisHover ? "#fff" : "rgba(245,185,66,0.9)";
+    if (!anubisHover) g.fillText("ANÚBIS", cx, cy - R * 1.95);   // no hover o cartão já traz o nome
+    if (this.dica) this.cartao(g, this.dica);
+  };
+  Cena.prototype.cartao = function (g, a) {                     // cartão de dica ao passar o mouse
+    g.font = "400 11px Inter, system-ui, sans-serif"; var t1 = a.nome, t2 = a.frase || "", w = Math.max(g.measureText(t2).width, 120) + 28, h = 46, x = Math.min(Math.max(8, a.x - w / 2), this.w - w - 8), y;
+    // buraco negro: cartão acima; planetas: abaixo (não cobre o centro); inverte se faltar espaço
+    if (a.slug === "anubis") { y = a.y - a.r - h - 14; if (y < 6) y = a.y + a.r + 14; }
+    else { y = a.y + a.r + 28; if (y + h > this.h - 6) y = a.y - a.r - h - 14; }
+    g.save(); g.fillStyle = "rgba(10,12,22,0.92)"; g.strokeStyle = "rgba(255,255,255,0.14)"; g.lineWidth = 1;
+    g.beginPath(); if (g.roundRect) g.roundRect(x, y, w, h, 12); else g.rect(x, y, w, h); g.fill(); g.stroke();
+    g.textAlign = "left"; g.fillStyle = "#fff"; g.font = "600 12px Sora, system-ui, sans-serif"; g.fillText(t1, x + 14, y + 19);
+    g.fillStyle = "rgba(220,220,235,0.8)"; g.font = "400 11px Inter, system-ui, sans-serif"; g.fillText(t2, x + 14, y + 36); g.restore();
   };
 
   function iniciar() {
