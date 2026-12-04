@@ -1,0 +1,6 @@
+[
+  {"data": "2026-12-04", "projeto": "anubis", "titulo": "Site da ANÚBIS e programa de parcerias", "texto": "A ANÚBIS passa a ter site próprio. Os pedidos de parceria entram pelo formulário e são analisados pela equipe, com cadastro central de parceiros."},
+  {"data": "2026-12-03", "projeto": "anubis", "titulo": "Equipe única, cargos compartilhados", "texto": "Anúbis, Administração, Staff, Helper e Sistemas têm agora o mesmo nome, cor e ordem nos três servidores."},
+  {"data": "2026-12-03", "projeto": "sonhe", "titulo": "A Madotsuki lê o diário de sonhos", "texto": "Depois de um tempo sem novas mensagens, a Madotsuki lê os sonhos publicados no diário e responde com cuidado."},
+  {"data": "2026-12-03", "projeto": "vulpus", "titulo": "A Kiza passa a avisar a Solaris que está de pé", "texto": "A mascote da VULPUS envia um sinal de vida à bot central da ANÚBIS, que acompanha o estado dos projetos."}
+]
